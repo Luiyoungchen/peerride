@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_macros.html" import scooter_icon, status_pill %}
+{% block title %}{{ s['model'] }} · PeerRide Campus{% endblock %}
+{% block content %}
+<p class="crumb"><a href="{{ url_for('discover') }}">Back to all scooters</a></p>
+<div class="detail">
+  <section>
+    <div class="hero-ico">{{ scooter_icon() }}</div>
+    <h1>{{ s['model'] }} {% if s['is_ev'] %}<span class="pill ev">Electric</span>{% endif %}</h1>
+    <p class="muted">Parked at {{ s['location'] }}. Listed by {{ s['owner_name'] }}.</p>
+    <p class="stars">{{ s['avg_rating']|stars }}{% if s['rating_count'] %} <span class="muted">from {{ s['rating_count'] }} rating{{ 's' if s['rating_count'] != 1 }}</span>{% endif %}</p>
+    <p>{{ s['notes'] or 'The owner hasn’t added any notes.' }}</p>
+    <p class="muted">{{ s['trips'] }} completed trip{{ 's' if s['trips'] != 1 }}.</p>
+
+    <h2>Recent ratings</h2>
+    {% if reviews %}
+      <ul class="reviews">
+        {% for r in reviews %}
+        <li><span class="stars">{{ '★' * r['stars'] }}{{ '☆' * (5 - r['stars']) }}</span> <strong>{{ r['name'].split()[0] }}</strong>
+          {% if r['comment'] %}<p>{{ r['comment'] }}</p>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="muted">No ratings yet. Be the first to ride and rate.</p>{% endif %}
+  </section>
+
+  <aside class="book-box">
+    {% if is_owner %}
+      <h2>This is your scooter</h2>
+      <p class="muted">Manage it from <a href="{{ url_for('my_scooters') }}">My scooters</a>.</p>
+    {% elif s['status'] != 'available' %}
+      <h2>Not available right now</h2>
+      <p class="muted">{{ status_pill(s['status']) }} Check back soon or pick another scooter.</p>
+      <a class="btn ghost block" href="{{ url_for('discover') }}">See other scooters</a>
+    {% else %}
+      <h2>₹{{ s['rate'] }} <small>per hour</small></h2>
+      <form method="get" action="{{ url_for('checkout', scooter_id=s['id']) }}" class="form" data-fare data-rate="{{ s['rate'] }}" data-ins="{{ INSURANCE_FEE }}">
+        <label>How many hours?
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="One hour less">−</button>
+            <input type="number" name="hours" value="1" min="1" max="{{ MAX_HOURS }}" aria-live="polite">
+            <button type="button" data-step="1" aria-label="One hour more">+</button>
+          </div>
+          <small>Up to {{ MAX_HOURS }} hours per booking.</small>
+        </label>
+        <dl class="fare">
+          <div><dt>Ride</dt><dd data-out="sub">₹{{ s['rate'] }}</dd></div>
+          <div><dt>Trip insurance</dt><dd>₹{{ INSURANCE_FEE }}</dd></div>
+          <div class="total"><dt>Total</dt><dd data-out="total">₹{{ s['rate'] + INSURANCE_FEE }}</dd></div>
+        </dl>
+        <button class="btn block" type="submit">Continue to payment</button>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

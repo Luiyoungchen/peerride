@@ -1,0 +1,17 @@
+.secret_key
+.env
+.env.*
+!.env.example
+
+*.db
+*.sqlite
+*.sqlite3
+
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+.pytest_cache/
+.idea/
+.vscode/

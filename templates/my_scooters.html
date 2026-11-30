@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import scooter_icon, status_pill %}
+{% block title %}My scooters · PeerRide Campus{% endblock %}
+{% block content %}
+<div class="page-head row-between">
+  <h1>My scooters</h1>
+  <a class="btn" href="{{ url_for('list_scooter') }}">List a scooter</a>
+</div>
+
+<section class="strip small">
+  <div><strong>₹{{ earned }}</strong><span>earned after {{ COMMISSION_PCT }}% platform fee</span></div>
+  <div><strong>{{ trip_count }}</strong><span>trips on your scooters</span></div>
+  <div><strong>{{ scooters|length }}</strong><span>listings</span></div>
+</section>
+
+{% if scooters %}
+<div class="stack">
+  {% for s in scooters %}
+  <article class="trip">
+    <header>
+      <h3>{{ s['model'] }} {% if s['is_ev'] %}<span class="pill ev">Electric</span>{% endif %}</h3>
+      {{ status_pill(s['status']) }}
+    </header>
+    <p class="muted">{{ s['plate'] }}, parked at {{ s['location'] }}. ₹{{ s['rate'] }} per hour, you keep ₹{{ (s['rate'] * 0.8)|round|int }}.</p>
+    <p class="stars">{{ s['avg_rating']|stars }} <span class="muted">{{ s['trips'] }} trip{{ 's' if s['trips'] != 1 }}</span></p>
+    {% if s['status'] != 'booked' %}
+    <form method="post" action="{{ url_for('toggle_listing', scooter_id=s['id']) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn ghost sm">{{ 'Pause listing' if s['status'] == 'available' else 'Make live again' }}</button>
+    </form>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <h3>Your scooter could be earning right now</h3>
+  <p>Hostel scooters sit idle through lectures. List yours and set your own hourly rate. You keep {{ 100 - COMMISSION_PCT }}% of every ride.</p>
+  <a class="btn" href="{{ url_for('list_scooter') }}">List a scooter</a>
+</div>
+{% endif %}
+{% endblock %}

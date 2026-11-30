@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Pilot metrics · PeerRide Campus{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Pilot metrics</h1>
+  <p class="muted">Progress against the 60-day MVP success measure from the project plan.</p>
+</div>
+
+<section class="goals">
+  <article>
+    <h3>Active listings</h3>
+    <p class="big">{{ m.listings }} <span class="muted">of {{ targets.listings }}</span></p>
+    <div class="bar" role="progressbar" aria-valuenow="{{ pct.listings }}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{ pct.listings }}%"></i></div>
+  </article>
+  <article>
+    <h3>Completed trips</h3>
+    <p class="big">{{ m.trips }} <span class="muted">of {{ targets.trips }}</span></p>
+    <div class="bar" role="progressbar" aria-valuenow="{{ pct.trips }}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{ pct.trips }}%"></i></div>
+  </article>
+  <article>
+    <h3>Average rating</h3>
+    <p class="big">{{ m.rating if m.rating else '–' }} <span class="muted">target {{ targets.rating }}</span></p>
+    <div class="bar" role="progressbar" aria-valuenow="{{ pct.rating }}" aria-valuemin="0" aria-valuemax="100"><i style="width: {{ pct.rating }}%"></i></div>
+  </article>
+</section>
+
+<h2>Money flow so far</h2>
+<dl class="fare wide-fare">
+  <div><dt>Total ride fares (before fees)</dt><dd>₹{{ m.gmv }}</dd></div>
+  <div><dt>Platform commission ({{ COMMISSION_PCT }}%)</dt><dd>₹{{ m.commission }}</dd></div>
+  <div><dt>Paid to scooter owners</dt><dd>₹{{ m.gmv - m.commission }}</dd></div>
+  <div><dt>Insurance premiums collected (₹{{ INSURANCE_FEE }} per trip)</dt><dd>₹{{ m.insurance }}</dd></div>
+</dl>
+<p class="muted small">{{ m.students }} verified students are on the network. Insurance margin depends on the partner insurer, so only premiums collected are shown.</p>
+{% endblock %}

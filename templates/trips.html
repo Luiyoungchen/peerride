@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_pill %}
+{% block title %}My trips · PeerRide Campus{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My trips</h1></div>
+{% if trips %}
+<div class="stack">
+  {% for t in trips %}
+  <article class="trip">
+    <header>
+      <h3>{{ t['model'] }}</h3>
+      {{ status_pill(t['status']) }}
+    </header>
+    <p class="muted">{{ t['location'] }}, owner {{ t['owner_name'].split()[0] }}. Booked {{ t['created_at'] }}.</p>
+    <p>{{ t['hours'] }} hour{{ 's' if t['hours'] != 1 }}, <strong>₹{{ t['total'] }}</strong> including ₹{{ t['insurance'] }} insurance.</p>
+    <div class="cta-row">
+      {% if t['status'] == 'confirmed' %}
+        <form method="post" action="{{ url_for('start_trip', booking_id=t['id']) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm">Start trip</button></form>
+        <form method="post" action="{{ url_for('cancel_trip', booking_id=t['id']) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm">Cancel booking</button></form>
+      {% elif t['status'] == 'active' %}
+        <form method="post" action="{{ url_for('end_trip', booking_id=t['id']) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn sm">End trip</button></form>
+      {% elif t['status'] == 'completed' %}
+        {% if t['my_stars'] %}
+          <span class="stars">{{ '★' * t['my_stars'] }}{{ '☆' * (5 - t['my_stars']) }}</span> <span class="muted">Your rating</span>
+        {% else %}
+        <form method="post" action="{{ url_for('rate_trip', booking_id=t['id']) }}" class="rate-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <fieldset class="starpick">
+            <legend>Rate this ride</legend>
+            {% for i in [5,4,3,2,1] %}
+              <input type="radio" id="s{{ t['id'] }}-{{ i }}" name="stars" value="{{ i }}" required>
+              <label for="s{{ t['id'] }}-{{ i }}" title="{{ i }} star{{ 's' if i != 1 }}">★</label>
+            {% endfor %}
+          </fieldset>
+          <input name="comment" placeholder="Add a comment (optional)" maxlength="200">
+          <button class="btn sm">Save rating</button>
+        </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <h3>No trips yet</h3>
+  <p>Your bookings will show up here. <a href="{{ url_for('discover') }}">Find a scooter</a> to take your first ride.</p>
+</div>
+{% endif %}
+{% endblock %}

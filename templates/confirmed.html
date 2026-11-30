@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fare_table %}
+{% block title %}Booked · PeerRide Campus{% endblock %}
+{% block content %}
+<section class="auth wide">
+  <div class="tick" aria-hidden="true">✓</div>
+  <h1>You're booked</h1>
+  <p class="muted">Reference <code>{{ b['txn_ref'] }}</code>, paid by {{ b['payment_method'] }}.</p>
+  <div class="ticket">
+    <h2>{{ b['model'] }}</h2>
+    <p>Registration <strong>{{ b['plate'] }}</strong></p>
+    <p>Pick up at <strong>{{ b['location'] }}</strong> from {{ b['owner_name'] }}</p>
+    <p>{{ b['hours'] }} hour{{ 's' if b['hours'] != 1 }}, ₹{{ b['total'] }} paid including ₹{{ b['insurance'] }} insurance</p>
+  </div>
+  <div class="cta-row">
+    <a class="btn" href="{{ url_for('trips') }}">Go to my trips</a>
+    <a class="btn ghost" href="{{ url_for('discover') }}">Back to the map</a>
+  </div>
+</section>
+{% endblock %}

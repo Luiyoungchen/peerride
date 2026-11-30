@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import fare_table %}
+{% block title %}Payment · PeerRide Campus{% endblock %}
+{% block content %}
+<section class="auth wide">
+  <h1>Review and pay</h1>
+  <p class="muted">{{ s['model'] }} at {{ s['location'] }} for {{ f.hours }} hour{{ 's' if f.hours != 1 }}.</p>
+  {{ fare_table(f) }}
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="hours" value="{{ f.hours }}">
+    <fieldset>
+      <legend>Pay with</legend>
+      {% for m in methods %}
+      <label class="check opt"><input type="radio" name="payment_method" value="{{ m }}" {{ 'checked' if loop.first }}><span>{{ m }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <p class="muted small">Demo mode: no real money moves. A live pilot would use Razorpay here.</p>
+    <div class="cta-row">
+      <button class="btn" type="submit">Pay ₹{{ f.total }}</button>
+      <a class="btn ghost" href="{{ url_for('scooter_detail', scooter_id=s['id']) }}">Change hours</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

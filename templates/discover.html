@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import scooter_card %}
+{% block title %}Find a scooter · PeerRide Campus{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Find a scooter</h1>
+  <p class="muted">Tap a parking spot on the map to see what's there.</p>
+</div>
+
+<div class="split">
+  <section class="map-panel">
+    {% with interactive=true %}{% include "_map.html" %}{% endwith %}
+    {% if selected %}<p class="map-note">Showing <strong>{{ selected }}</strong>. <a href="{{ url_for('discover') }}">Show all spots</a></p>{% endif %}
+  </section>
+
+  <section class="list-panel">
+    <form method="get" class="filters">
+      {% if selected %}<input type="hidden" name="location" value="{{ selected }}">{% endif %}
+      <label>Max price
+        <select name="max_rate" data-autosubmit>
+          <option value="">Any</option>
+          {% for v in [40, 50, 60, 80] %}<option value="{{ v }}" {{ 'selected' if max_rate == v }}>Up to ₹{{ v }}/hr</option>{% endfor %}
+        </select>
+      </label>
+      <label>Sort by
+        <select name="sort" data-autosubmit>
+          <option value="price" {{ 'selected' if sort == 'price' }}>Lowest price</option>
+          <option value="rating" {{ 'selected' if sort == 'rating' }}>Best rated</option>
+          <option value="newest" {{ 'selected' if sort == 'newest' }}>Newest</option>
+        </select>
+      </label>
+      <label class="check inline">
+        <input type="checkbox" name="ev" value="1" {{ 'checked' if ev_only }} data-autosubmit>
+        <span>Electric only</span>
+      </label>
+      <noscript><button class="btn sm" type="submit">Apply</button></noscript>
+    </form>
+
+    {% if scooters %}
+      <div class="cards">{% for s in scooters %}{{ scooter_card(s) }}{% endfor %}</div>
+    {% else %}
+      <div class="empty">
+        <h3>No scooters match right now</h3>
+        <p>Try another parking spot or clear the filters. Own a scooter? <a href="{{ url_for('list_scooter') }}">List it</a> so others can find it.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

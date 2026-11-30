@@ -1,0 +1,22 @@
+{# Campus map. Pass: counts (dict), selected (str), interactive (bool) #}
+<svg class="campus-map" viewBox="0 0 600 380" role="img" aria-label="Campus map showing available scooters at each parking spot">
+  <rect width="600" height="380" rx="14" class="m-grass"/>
+  <g class="m-road">
+    <path d="M0 190H600"/><path d="M300 70V380"/><path d="M0 285H600"/>
+  </g>
+  <g class="m-lane">
+    <path d="M0 190H600"/><path d="M300 70V380"/><path d="M0 285H600"/>
+  </g>
+  {% for name, (x, y) in LOCATIONS.items() %}
+    {% set n = counts.get(name, 0) %}
+    {% set sel = (name == selected) %}
+    {% if interactive %}<a href="{{ url_for('discover', location=(none if sel else name)) }}" aria-label="{{ name }}: {{ n }} available{{ ' (selected, click to clear)' if sel }}">{% else %}<g>{% endif %}
+      <g class="m-spot {{ 'sel' if sel }}">
+        <rect x="{{ x - 54 }}" y="{{ y - 20 }}" width="108" height="40" rx="8"/>
+        <text x="{{ x }}" y="{{ y + 4 }}" text-anchor="middle">{{ name }}</text>
+        <circle cx="{{ x + 54 }}" cy="{{ y - 20 }}" r="13" class="{{ 'pin' if n else 'pin zero' }}"/>
+        <text x="{{ x + 54 }}" y="{{ y - 15.5 }}" text-anchor="middle" class="pin-n">{{ n }}</text>
+      </g>
+    {% if interactive %}</a>{% else %}</g>{% endif %}
+  {% endfor %}
+</svg>

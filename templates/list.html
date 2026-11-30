@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}List a scooter · PeerRide Campus{% endblock %}
+{% block content %}
+<section class="auth wide">
+  <h1>List your scooter</h1>
+  <p class="muted">It takes a minute. Your scooter is only visible to verified students on this campus.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row2">
+      <label>Scooter model
+        <input name="model" value="{{ form.model }}" placeholder="Honda Activa 6G" required>
+      </label>
+      <label>Registration number
+        <input name="plate" value="{{ form.plate }}" placeholder="AS01 AB 1234" required>
+      </label>
+    </div>
+    <div class="row2">
+      <label>Parking spot
+        <select name="location" required>
+          <option value="">Choose a spot</option>
+          {% for name in LOCATIONS %}<option {{ 'selected' if form.location == name }}>{{ name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Hourly rate (₹)
+        <input type="number" name="rate" min="{{ MIN_RATE }}" max="{{ MAX_RATE }}" value="{{ form.rate or 40 }}" data-rate-input required>
+        <small id="earn-hint">Between ₹{{ MIN_RATE }} and ₹{{ MAX_RATE }}.</small>
+      </label>
+    </div>
+    <label>Notes for riders <span class="muted">(optional)</span>
+      <textarea name="notes" rows="2" maxlength="200" placeholder="Helmet included, return by 9 pm">{{ form.notes }}</textarea>
+    </label>
+    <label class="check"><input type="checkbox" name="is_ev" value="1" {{ 'checked' if form.is_ev }}><span>This is an electric scooter</span></label>
+    <label class="check"><input type="checkbox" name="confirm" value="1"><span>I own this scooter and have a valid driving licence and RC book.</span></label>
+    <button class="btn" type="submit">Publish listing</button>
+  </form>
+</section>
+{% endblock %}

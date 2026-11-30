@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Verify · PeerRide Campus{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Verify with DigiLocker</h1>
+  <p class="muted">This keeps the network closed: only real students of your campus can list or ride. We never see your Aadhaar number.</p>
+  <ol class="mini-steps">
+    <li class="done">College ID registered</li>
+    <li class="now">DigiLocker verification</li>
+    <li>Start riding or listing</li>
+  </ol>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="check">
+      <input type="checkbox" name="consent" value="1">
+      <span>I allow PeerRide Campus to confirm my identity and driving licence status through DigiLocker.</span>
+    </label>
+    <label>One-time password
+      <input name="otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" required>
+      <small>Demo mode: use <code>{{ demo_otp }}</code>. A live pilot would send a real OTP.</small>
+    </label>
+    <button class="btn block" type="submit">Verify and continue</button>
+  </form>
+</section>
+{% endblock %}

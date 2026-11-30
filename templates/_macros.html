@@ -1,0 +1,30 @@
+{% macro scooter_icon() -%}
+<svg class="scooter-ico" viewBox="0 0 80 48" aria-hidden="true">
+  <circle cx="16" cy="38" r="7"/><circle cx="64" cy="38" r="7"/>
+  <path d="M8 24H34L42 38H57"/><path d="M62 38L57 12H67"/>
+</svg>
+{%- endmacro %}
+
+{% macro scooter_card(s) %}
+<a class="scooter-card" href="{{ url_for('scooter_detail', scooter_id=s['id']) }}">
+  <div class="sc-ico">{{ scooter_icon() }}</div>
+  <div class="sc-main">
+    <h3>{{ s['model'] }}{% if s['is_ev'] %} <span class="pill ev">Electric</span>{% endif %}</h3>
+    <p class="muted">{{ s['location'] }}, listed by {{ s['owner_name'].split()[0] }}</p>
+    <p class="stars" aria-label="Rating">{{ s['avg_rating']|stars }}{% if s['rating_count'] %} <span class="muted">({{ s['rating_count'] }})</span>{% endif %}</p>
+  </div>
+  <div class="sc-price"><strong>₹{{ s['rate'] }}</strong><span class="muted">per hour</span></div>
+</a>
+{% endmacro %}
+
+{% macro status_pill(status) %}
+<span class="pill st-{{ status }}">{{ {'confirmed': 'Ready to start', 'active': 'On trip', 'completed': 'Completed', 'cancelled': 'Cancelled', 'available': 'Live', 'booked': 'On a trip', 'paused': 'Paused'}[status] }}</span>
+{% endmacro %}
+
+{% macro fare_table(f) %}
+<dl class="fare">
+  <div><dt>Ride (₹{{ f.rate }} × {{ f.hours }} hr)</dt><dd>₹{{ f.subtotal }}</dd></div>
+  <div><dt>Trip insurance (covers rider and owner)</dt><dd>₹{{ f.insurance }}</dd></div>
+  <div class="total"><dt>Total</dt><dd>₹{{ f.total }}</dd></div>
+</dl>
+{% endmacro %}

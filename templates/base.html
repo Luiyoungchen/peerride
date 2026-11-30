@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PeerRide Campus{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint %}
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="PeerRide Campus home">
+      <span class="brand-mark" aria-hidden="true">PR</span>
+      <span>PeerRide <b>Campus</b></span>
+    </a>
+    {% if g.user %}
+    <nav class="nav" aria-label="Main">
+      <a href="{{ url_for('discover') }}" class="{{ 'on' if ep == 'discover' }}">Find a scooter</a>
+      <a href="{{ url_for('trips') }}" class="{{ 'on' if ep == 'trips' }}">My trips</a>
+      <a href="{{ url_for('my_scooters') }}" class="{{ 'on' if ep == 'my_scooters' }}">My scooters</a>
+      <a href="{{ url_for('metrics') }}" class="{{ 'on' if ep == 'metrics' }}">Pilot metrics</a>
+    </nav>
+    <div class="who">
+      <span class="who-name">{{ g.user['name'].split()[0] }}</span>
+      {% if g.user['kyc_verified'] %}<span class="pill ok" title="Verified with DigiLocker">Verified</span>
+      {% else %}<a class="pill warn" href="{{ url_for('kyc') }}">Verify now</a>{% endif %}
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="linklike" type="submit">Sign out</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="who">
+      <a class="btn ghost sm" href="{{ url_for('login') }}">Sign in</a>
+      <a class="btn sm" href="{{ url_for('register') }}">Join with college ID</a>
+    </div>
+    {% endif %}
+  </div>
+</header>
+
+{% with msgs = get_flashed_messages(with_categories=true) %}
+{% if msgs %}
+<div class="wrap flashes" role="status">
+  {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="wrap">{% block content %}{% endblock %}</main>
+
+<footer class="wrap foot">
+  <span>PeerRide Campus is a student prototype for Design Thinking &amp; Entrepreneurship. Payments, DigiLocker and insurance are simulated.</span>
+</footer>
+
+{% if g.user %}
+<nav class="tabbar" aria-label="Quick navigation">
+  <a href="{{ url_for('discover') }}" class="{{ 'on' if ep == 'discover' }}"><i>⌖</i>Find</a>
+  <a href="{{ url_for('trips') }}" class="{{ 'on' if ep == 'trips' }}"><i>🧾</i>Trips</a>
+  <a href="{{ url_for('list_scooter') }}" class="{{ 'on' if ep == 'list_scooter' }}"><i>＋</i>List</a>
+  <a href="{{ url_for('my_scooters') }}" class="{{ 'on' if ep == 'my_scooters' }}"><i>🛵</i>Mine</a>
+</nav>
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

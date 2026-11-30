@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Join · PeerRide Campus{% endblock %}
+{% block content %}
+<section class="auth">
+  <h1>Join your campus network</h1>
+  <p class="muted">Only students with a valid college ID can use PeerRide. You'll verify with DigiLocker in the next step.</p>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Full name
+      <input name="name" value="{{ name }}" autocomplete="name" required>
+    </label>
+    <label>College ID
+      <input name="college_id" value="{{ college_id }}" placeholder="ADTU/1/2025-28/BBAO/025" required>
+      <small>Use the ID printed on your college card.</small>
+    </label>
+    <label>Password
+      <input type="password" name="password" minlength="6" autocomplete="new-password" required>
+      <small>At least 6 characters.</small>
+    </label>
+    <button class="btn block" type="submit">Create account</button>
+  </form>
+  <p class="muted center">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+</section>
+{% endblock %}

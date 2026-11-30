@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Hostel parking is full of scooters nobody is riding.</h1>
+    <p class="lead">PeerRide Campus lets verified students rent a co-student's idle scooter for a quick trip to class, the library or the gate. Owners earn while they're in lectures. Every ride is insured.</p>
+    <div class="cta-row">
+      {% if g.user %}
+        <a class="btn" href="{{ url_for('discover') }}">Find a scooter</a>
+        <a class="btn ghost" href="{{ url_for('list_scooter') }}">List yours</a>
+      {% else %}
+        <a class="btn" href="{{ url_for('register') }}">Join with your college ID</a>
+        <a class="btn ghost" href="{{ url_for('login') }}">I already have an account</a>
+      {% endif %}
+    </div>
+    <ul class="facts">
+      <li><strong>₹{{ MIN_RATE }}–{{ MAX_RATE }}</strong> per hour, set by the owner</li>
+      <li><strong>₹{{ INSURANCE_FEE }}</strong> insurance on every trip</li>
+      <li><strong>Campus only.</strong> College ID and DigiLocker checked</li>
+    </ul>
+  </div>
+  <div class="hero-map">
+    {% with interactive=false, selected='' %}{% include "_map.html" %}{% endwith %}
+    <p class="map-note">Scooters available right now at each parking spot.</p>
+  </div>
+</section>
+
+<section class="steps">
+  <h2>How a trip works</h2>
+  <ol>
+    <li><h3>Owners list a scooter</h3><p>Add the model, pick a parking spot and set your hourly rate. Pause the listing whenever you need the bike.</p></li>
+    <li><h3>Riders book and pay</h3><p>Browse the campus map, choose how many hours you need and pay. ₹{{ INSURANCE_FEE }} insurance is added automatically.</p></li>
+    <li><h3>Ride, return and rate</h3><p>Start the trip, ride within campus, end it, then leave a rating so the next student knows what to expect.</p></li>
+  </ol>
+</section>
+
+<section class="strip">
+  <div><strong>{{ stats.students }}</strong><span>verified students</span></div>
+  <div><strong>{{ stats.listings }}</strong><span>scooters listed</span></div>
+  <div><strong>{{ stats.trips }}</strong><span>trips completed</span></div>
+</section>
+{% endblock %}
